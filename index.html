@@ -1,0 +1,45 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Buyers UI</title></head>
+<body>
+<h1>Buyers</h1>
+<div>
+  <input id="name" placeholder="Name">
+  <input id="email" placeholder="Email">
+  <button onclick="add()">Add</button>
+</div>
+<div id="app"></div>
+<script>
+const API='https://buyer-backend-b85e.onrender.com/customers';
+async function load(){
+  const res = await fetch(API);
+  const buyers = await res.json();
+  const div = document.getElementById('app');
+  div.innerHTML = buyers.map(b=>`
+    <div>
+      <input id="n${b.id}" value="${b.name}">
+      <input id="e${b.id}" value="${b.email}">
+      <button onclick="save(${b.id})">Save</button>
+      <button onclick="del(${b.id})">Delete</button>
+    </div>`).join('');
+}
+async function add(){
+  const name=document.getElementById('name').value;
+  const email=document.getElementById('email').value;
+  await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email})});
+  load();
+}
+async function save(id){
+  const name=document.getElementById('n'+id).value;
+  const email=document.getElementById('e'+id).value;
+  await fetch(API+'/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,email})});
+  load();
+}
+async function del(id){
+  await fetch(API+'/'+id,{method:'DELETE'});
+  load();
+}
+load();
+</script>
+</body>
+</html>
